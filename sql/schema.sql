@@ -1,4 +1,4 @@
--- Tables for the Jira support-ops pipeline (Postgres).
+-- Tables for the Jira to PostgreSQL integration.
 -- From the build spec. The workflow writes exactly these column names.
 -- Column types were not read back from the live database.
 

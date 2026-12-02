@@ -1,6 +1,6 @@
-# B014 report block: resolution time by request type and priority
+# Resolution time by request type and priority
 
-**Date:** 2026-11-29. **Source:** a read-only SQL query on `jsm_ops.tickets` (261 rows, equal to Jira's own count of 261), run through the n8n workflow "B014 - Claude DB check" (exec 5139254). Request type names read from Jira's service-desk API in the same run.
+**Date:** 2026-11-29. **Source:** a read-only SQL query on `jsm_ops.tickets` (261 rows, equal to Jira's own count of 261), run through a separate read-only n8n check workflow (exec 5139254). Request type names read from Jira's service-desk API in the same run. The query is [`sql/resolution-report.sql`](../sql/resolution-report.sql). Re-run on 2026-12-01 (exec 5197570), it reproduces every figure below.
 **Resolution time** is `resolved_at` minus `created_at`, in minutes. Only resolved tickets count toward it.
 
 ## The result
@@ -27,7 +27,7 @@ Integrity check: zero tickets resolved before they were created. 87 resolved tic
 
 ## What this does and does not show
 
-**Correction to the earlier claim.** The handoff said every ticket was created and resolved within minutes. That is true only for request type 2. Type 1 tickets were created on 2026-11-27 and resolved together in one batch on 2026-11-29 (last resolved 14:12:42 UTC), so their "resolution time" is about two days.
+**Correction to an earlier claim.** An earlier build note said every ticket was created and resolved within minutes. That is true only for request type 2. Type 1 tickets were created on 2026-11-27 and resolved together in one batch on 2026-11-29 (last resolved 14:12:42 UTC), so their "resolution time" is about two days.
 
 **Neither number measures a real team.** Both are artifacts of when the seeding scripts ran: type 2 was created and resolved within a few minutes of each other, type 1 was created two days before it was resolved. Priority makes no difference in either group, because the scripts did not treat priorities differently.
 

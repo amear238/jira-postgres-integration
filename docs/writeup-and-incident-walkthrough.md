@@ -1,10 +1,10 @@
-# B014 write-up: a support-ops pipeline that fails safely
+# Write-up: a Jira to PostgreSQL integration that fails safely
 
-**I designed this system and directed the build, using AI tools.** Date: 2026-11-29. Status: DRAFT for Amear's edit before any public use.
+**I designed this system and directed the build, using AI tools.** Date: 2026-11-29.
 
 ## What it is
 
-A pipeline that pulls support tickets from Jira Service Management (Free plan), stores them in Postgres, and feeds a support-ops report. It is set to run itself every week, on Monday at 07:00. It runs in n8n using HTTP Request nodes. The portfolio point is not the report. It is how the pipeline behaves when the API misbehaves, and that the failures are written down.
+A pipeline that pulls support tickets from Jira Service Management (Free plan), stores them in Postgres, and feeds a resolution-time report. It is set to run itself every week, on Monday at 07:00. It runs in n8n using HTTP Request nodes. The portfolio point is not the report. It is how the pipeline behaves when the API misbehaves, and that the failures are written down.
 
 ## How it works
 
@@ -24,7 +24,7 @@ A pipeline that pulls support tickets from Jira Service Management (Free plan), 
 | No response at all (network drop) | Log it and stop |
 | Page cap or repeated page token | Log it and stop (more pages remain, so the sync is incomplete) |
 
-Every error is written to a `sync_errors` table. Every stop ends the n8n run **red**, not green. That last rule came from a real bug (below).
+Every failed Jira call and every guard stop is written to a `sync_errors` table. Every stop ends the n8n run **red**, not green. That last rule came from a real bug (below).
 
 ## Three failures, staged and recorded
 
@@ -60,7 +60,7 @@ The 429, 503 and 401 cases were run against a stand-in server I built in n8n tha
 - The 429/503/401 tests ran on a copy, not the live workflow. The live workflow's red ending was verified on three other stop paths: no response, page cap and repeated token. So "every stop shows up as a failure" is verified on the live workflow for those three, and on the identical copy for the give-up-after-retries and 401 stops. The live copy of that last node (Fail Run) has not itself been triggered.
 - The repeated-token stop was forced: I made the check treat the first real page token as already seen, because Jira will not repeat one on request. That proves the red ending. The detection itself was proven earlier against a stand-in that really repeated a token.
 - The weekly timing. The schedule trigger was first tested at a 2-minute interval. It is now set to Monday 07:00 (the n8n server's timezone). The first Monday run started on its own and finished clean on 2026-11-30 (exec 5158336: incremental, no changed tickets, bookmark advanced). One Monday run does not show the weekly interval; that needs a second.
-- The report's numbers are test data and prove logic only. Of 261 tickets, 87 are resolved. Request type "Submit a request or incident" (201 tickets, 67 resolved) has a median resolution of about 45.9 hours, because those tickets were created on 2026-11-27 and resolved in one batch on 2026-11-29. "Ask a question" (60 tickets, 20 resolved) has a median of about 3.3 minutes. Both come from when the seed scripts ran, and priority makes no difference in either group. Full table in `2026-11-29-b014-resolution-report-block.md`.
+- The report's numbers are test data and prove logic only. Of 261 tickets, 87 are resolved. Request type "Submit a request or incident" (201 tickets, 67 resolved) has a median resolution of about 45.9 hours, because those tickets were created on 2026-11-27 and resolved in one batch on 2026-11-29. "Ask a question" (60 tickets, 20 resolved) has a median of about 3.3 minutes. Both come from when the seed scripts ran, and priority makes no difference in either group. Full table in [`resolution-report.md`](resolution-report.md).
 
 ## Limits to say out loud
 

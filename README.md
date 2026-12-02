@@ -1,8 +1,16 @@
-# Jira support-ops pipeline
+# Jira to PostgreSQL integration
 
-A pipeline that copies support tickets from Jira Service Management (Free plan) into Postgres, built in n8n with HTTP Request nodes. The point is not the report. It is how the pipeline behaves when the API misbehaves: every failure is logged, every stop ends the run red, and the bookmark moves only after a clean finish.
+Copies Jira Service Management tickets into PostgreSQL with n8n, logs failed Jira calls, and ends a stopped run red.
+
+![Diagram, not a screenshot: one run reads a bookmark, fetches pages from Jira, upserts tickets into PostgreSQL and moves the bookmark only after a clean finish.](assets/jira-architecture.png)
+
+- **Problem:** tickets must reach a database without being lost, duplicated or silently skipped.
+- **Tools:** n8n, Jira Service Management API, PostgreSQL.
+- **Tested:** 261 test tickets pulled in full; 429, 503 and 401 staged on a stand-in server.
 
 I designed this system and directed the build, using AI tools.
+
+How I'd explain this to a customer: [one-page explainer](docs/one-page-explainer.md). Setting it up and using it: [implementation guide](docs/implementation-guide.md) and [user guide](docs/user-guide.md).
 
 ## What's here
 
@@ -10,9 +18,13 @@ I designed this system and directed the build, using AI tools.
 |---|---|
 | `workflow/jsm-pull-all-pages.json` | The n8n workflow, 25 nodes. The Jira site name is replaced with `YOUR-SITE`. No credentials are included |
 | `sql/schema.sql` | The three tables: `tickets`, `sync_errors`, `sync_state` |
+| `sql/resolution-report.sql` | The read-only query behind the resolution report |
 | `docs/writeup-and-incident-walkthrough.md` | How it works, the failure rules, three staged failures with run ids, and what is and isn't proven |
 | `docs/one-page-explainer.md` | The same in plain words |
 | `docs/resolution-report.md` | Resolution time by request type and priority, on test data |
+| `docs/implementation-guide.md` | What a customer provides, setup, and the first full pull |
+| `docs/user-guide.md` | Day-to-day use: the tickets table, the error log, and red runs |
+| `assets/` | The diagram at the top of this page |
 
 ## How a run works
 
@@ -42,5 +54,5 @@ I designed this system and directed the build, using AI tools.
 2. Import `workflow/jsm-pull-all-pages.json` into n8n (built on self-hosted n8n 2.27.4).
 3. In the Fetch Page node, replace `YOUR-SITE` with your Jira site and add a Basic Auth credential: your Atlassian email and an API token.
 4. Add a Postgres credential to the seven Postgres nodes.
-5. In Init State, change the project key `SOD` to yours.
+5. In Init State, change the project key `SOD` to yours. It appears in both places: the full-pull query and the incremental query.
 6. Run it once by hand. An empty `sync_state` makes the first run a full pull; later runs pull only what changed.

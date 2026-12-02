@@ -23,7 +23,7 @@ Jira can say "slow down", can be down, or can reject the login. Each gets a diff
 - **Jira is down:** wait a little, then longer, then longer, and give up after five tries. Hammering a struggling server makes it worse.
 - **Login rejected:** stop immediately and tell a person. Trying again with a wrong password can never succeed.
 
-Every problem is written to a log, and every stop shows up as a **failure**, never a quiet success.
+Every problem talking to Jira is written to a log, and every stop shows up as a **failure**, never a quiet success.
 
 ## The most useful thing I learned
 
