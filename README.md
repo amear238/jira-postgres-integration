@@ -2,7 +2,9 @@
 
 Copies Jira Service Management tickets into PostgreSQL with n8n, logs failed Jira calls, and ends a stopped run red.
 
-![Diagram, not a screenshot: one run reads a bookmark, fetches pages from Jira, upserts tickets into PostgreSQL and moves the bookmark only after a clean finish.](assets/jira-architecture.png)
+![The workflow canvas in self-hosted n8n.](assets/jira-canvas.png)
+
+*The workflow canvas in self-hosted n8n.*
 
 - **Problem:** tickets must reach a database without being lost, duplicated or silently skipped.
 - **Tools:** n8n, Jira Service Management API, PostgreSQL.
@@ -24,9 +26,11 @@ How I'd explain this to a customer: [one-page explainer](docs/one-page-explainer
 | `docs/resolution-report.md` | Resolution time by request type and priority, on test data |
 | `docs/implementation-guide.md` | What a customer provides, setup, and the first full pull |
 | `docs/user-guide.md` | Day-to-day use: the tickets table, the error log, and red runs |
-| `assets/` | The diagram at the top of this page |
+| `assets/` | The screenshots and the diagram on this page |
 
 ## How a run works
+
+![Diagram, not a screenshot: one run reads a bookmark, fetches pages from Jira, upserts tickets into PostgreSQL and moves the bookmark only after a clean finish.](assets/jira-architecture.png)
 
 1. Read the bookmark: the start time of the last clean pull. None means a full pull.
 2. Ask Jira only for tickets updated since then, plus 5 minutes of overlap.
@@ -41,6 +45,16 @@ How I'd explain this to a customer: [one-page explainer](docs/one-page-explainer
 | 401, 403, 404 | Stops at once and flags a human |
 | No response | Logs it and stops |
 | Page cap or repeated token | Logs it and stops |
+
+## A failed run
+
+![A staged failure on a copy: a wrong URL returns 404 and the run ends red.](assets/jira-failed-run.png)
+
+*A staged failure on a copy: a wrong URL returns 404 and the run ends red.*
+
+![The row that run wrote to sync_errors.](assets/jira-sync-errors.png)
+
+*The row that run wrote to `sync_errors`.*
 
 ## Status, 2026-11-30
 
